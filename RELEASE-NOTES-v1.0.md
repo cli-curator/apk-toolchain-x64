@@ -12,30 +12,36 @@
 
 ## 附件 / Assets
 
-| 文件 File | 大小 Size (B) | SHA-256 |
-|---|---|---|
-| `apk-reverse-tools-x86_64.zip` | 238,482,148 | `49f1b77e9dfd6912f8e202f8ae29ef1953a045ce42f915b8a5603fbcc4987fec` |
-| `apk-build-tools-x86_64.zip.001` | 1,835,008,000 | `0ecd24f5fe0a223722f288efda55736a11c5be8e285115c1965502a20f03e782` |
-| `apk-build-tools-x86_64.zip.002` | 1,686,341,960 | `48a79399254cc3f2e48b46bcd06423d8e5bb0a85634b42ed8a7008d2f74a8a49` |
-| `apk-toolchain-tests-x86_64.zip` | 29,678 | `b0a79c729650a337c1ee52896d425057c2f1fa74a1655013028e73050bb80d2e` |
-| `SHA256SUMS.txt` | — | 见附件 / see asset |
+附件为 90MB 分片（上传通道限制），拼回后校验。分片与整包 SHA-256 全在 `SHA256SUMS.txt`。
+Assets are 90 MB parts (upload-channel limit); join, then verify. All part and whole-file SHA-256 hashes are in `SHA256SUMS.txt`.
 
-B 包拼回后 / Pack B joined: `apk-build-tools-x86_64.zip`，3,521,349,960 B，
+| 包 Pack | 分片 Parts | 拼回文件 Joined file | 大小 Size (B) | SHA-256（拼回后 / joined） |
+|---|---|---|---|---|
+| A 逆向 Reverse | `apk-reverse-tools-x86_64.zip.000`–`.002`（3 片） | `apk-reverse-tools-x86_64.zip` | 238,482,148 | `49f1b77e9dfd6912f8e202f8ae29ef1953a045ce42f915b8a5603fbcc4987fec` |
+| B 构建 Build 卷1 Vol.1 | `apk-build-tools-x86_64.zip.001.000`–`.001.019`（20 片） | `apk-build-tools-x86_64.zip.001` | 1,835,008,000 | `0ecd24f5fe0a223722f288efda55736a11c5be8e285115c1965502a20f03e782` |
+| B 构建 Build 卷2 Vol.2 | `apk-build-tools-x86_64.zip.002.000`–`.002.017`（18 片） | `apk-build-tools-x86_64.zip.002` | 1,686,341,960 | `48a79399254cc3f2e48b46bcd06423d8e5bb0a85634b42ed8a7008d2f74a8a49` |
+| C 测验 Tests | 整包 whole | `apk-toolchain-tests-x86_64.zip` | 29,678 | `b0a79c729650a337c1ee52896d425057c2f1fa74a1655013028e73050bb80d2e` |
+
+B 包两卷再拼 / Pack B fully joined: `apk-build-tools-x86_64.zip`，3,521,349,960 B，
 SHA-256 `6d0c4cb0d5e3cf09fff8258eddbaa23a28d0ae223351e0898c7b9580e28d16a4`。
 
-## B 包拼卷 / Joining Pack B
+## 拼包 / Joining
 
-B 包超过 GitHub 单附件 2GB 上限，切成两卷。下载两卷后：
-Pack B exceeds GitHub's 2 GB per-asset limit and is split in two. After downloading both volumes:
+下载全部附件到同一目录后 / Download all assets into one directory, then:
 
 ```sh
+cat apk-reverse-tools-x86_64.zip.000 apk-reverse-tools-x86_64.zip.001 apk-reverse-tools-x86_64.zip.002 > apk-reverse-tools-x86_64.zip
+cat apk-build-tools-x86_64.zip.001.* > apk-build-tools-x86_64.zip.001
+cat apk-build-tools-x86_64.zip.002.* > apk-build-tools-x86_64.zip.002
 cat apk-build-tools-x86_64.zip.001 apk-build-tools-x86_64.zip.002 > apk-build-tools-x86_64.zip
-sha256sum -c SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt   # 分片与整包全校验 / verifies parts and joined files
+unzip apk-reverse-tools-x86_64.zip
 unzip apk-build-tools-x86_64.zip
+unzip apk-toolchain-tests-x86_64.zip
 ```
 
-Windows 可用 `copy /b apk-build-tools-x86_64.zip.001+apk-build-tools-x86_64.zip.002 apk-build-tools-x86_64.zip` 拼回（工具链本身仍只跑 Linux x86_64）。
-On Windows, `copy /b` can join the volumes (the toolchain itself still runs on Linux x86_64 only).
+注意通配符顺序：分片编号三位补零，`cat ...001.*` 的字典序即正确顺序。
+Part numbers are zero-padded to three digits, so shell glob order is the correct join order.
 
 ## 快速开始 / Quick start
 

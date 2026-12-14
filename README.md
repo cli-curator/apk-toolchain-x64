@@ -10,12 +10,12 @@
 
 | 包 Pack | 定位 Purpose | 文件 File | 大小 Size |
 |---|---|---|---|
-| A 逆向 / Reverse | APK 逆向分析：androguard、jadx、radare2、frida、capstone/keystone/unicorn、Il2CppDumper 运行时 | `apk-reverse-tools-x86_64.zip` | 238,482,148 B |
-| B 构建 / Build | APK 离线构建 + 改包重签：三 JDK、双 Gradle、Android SDK/NDK、离线 Maven 仓 | `apk-build-tools-x86_64.zip.001` + `.002`（两卷拼回） | 3,521,349,960 B（拼回后） |
+| A 逆向 / Reverse | APK 逆向分析：androguard、jadx、radare2、frida、capstone/keystone/unicorn、Il2CppDumper 运行时 | `apk-reverse-tools-x86_64.zip.000`–`.002`（3 片拼回） | 238,482,148 B（拼回后） |
+| B 构建 / Build | APK 离线构建 + 改包重签：三 JDK、双 Gradle、Android SDK/NDK、离线 Maven 仓 | `apk-build-tools-x86_64.zip.001.000`–`.001.019` + `.002.000`–`.002.017`（38 片拼回） | 3,521,349,960 B（拼回后） |
 | C 测验 / Tests | 测 A/B 里的库与工具到底能不能用，122 项检查 | `apk-toolchain-tests-x86_64.zip` | 29,678 B |
 
-B 包超过 GitHub 发行版单附件 2GB 上限，所以切成两卷；下载后拼回再解压（命令见下）。
-Pack B exceeds GitHub's 2 GB per-asset release limit, so it is split into two volumes; join them before unzipping (commands below).
+Release 附件为 90MB 分片（上传通道限制）；下载全部后按下面命令拼回、校验、解压。
+Release assets are 90 MB parts (upload-channel limit); download all, then join, verify and unzip as below.
 
 ## 清单与版本 / Contents & versions
 
@@ -42,14 +42,15 @@ Pack B exceeds GitHub's 2 GB per-asset release limit, so it is split into two vo
 ## 下载与拼卷 / Download & join
 
 ```sh
-# A、C 直接解压 / A and C unzip directly
-unzip apk-reverse-tools-x86_64.zip
-unzip apk-toolchain-tests-x86_64.zip
-
-# B 两卷拼回（顺序不能反）/ Join Pack B volumes (order matters)
+# 拼回（分片三位补零，通配符字典序即正确顺序）/ Join (zero-padded parts, glob order is correct)
+cat apk-reverse-tools-x86_64.zip.000 apk-reverse-tools-x86_64.zip.001 apk-reverse-tools-x86_64.zip.002 > apk-reverse-tools-x86_64.zip
+cat apk-build-tools-x86_64.zip.001.* > apk-build-tools-x86_64.zip.001
+cat apk-build-tools-x86_64.zip.002.* > apk-build-tools-x86_64.zip.002
 cat apk-build-tools-x86_64.zip.001 apk-build-tools-x86_64.zip.002 > apk-build-tools-x86_64.zip
-sha256sum -c SHA256SUMS.txt   # 校验 / verify
+sha256sum -c SHA256SUMS.txt   # 分片与整包全校验 / verifies parts and joined files
+unzip apk-reverse-tools-x86_64.zip
 unzip apk-build-tools-x86_64.zip
+unzip apk-toolchain-tests-x86_64.zip
 ```
 
 ## 用法 / Usage
